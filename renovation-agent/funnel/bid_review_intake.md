@@ -1,8 +1,11 @@
 # Bid Review Intake — Mid-Ticket Offer
 
 The paid bid review is the highest-ROI offer in the funnel. The customer
-pays first, then submits the estimate. The agent drafts a structured
-review. **You read every review before it ships.**
+pays first, then submits the estimate. The sales agent drafts a
+structured review, runs a self-check, and ships the PDF directly to
+the customer if its own confidence ≥ 0.85. Below threshold, the
+runtime auto-refunds and sends an apology drafted by the funnel agent.
+No human in the loop.
 
 ## Pricing
 
@@ -13,9 +16,12 @@ review. **You read every review before it ships.**
 | Two-bid comparison     | $299  | 3-page PDF: side-by-side normalized  | 72h        |
 |                        |       | + recommendation                     |            |
 
-**Refund policy:** if the review identifies nothing actionable, full
-refund. (Has happened twice in the last year — both bids were already
-buttoned up. Rare.)
+**Refund policy:** automatic. If the agent's self-check confidence is
+below the auto-ship threshold (the bid is already buttoned up, the
+upload is unreadable, or the agent can't generate three actionable
+contractor questions), the runtime issues a full refund within
+48 hours and the funnel agent sends an apology email. The customer
+never has to ask.
 
 ## Intake form schema
 
@@ -87,18 +93,21 @@ Product 2
 After-payment URL passes a `?tier=` param — the form uses it to lock the
 tier so the customer can't switch tiers post-payment.
 
-## Internal workflow
+## Internal workflow (fully automated)
 
 1. Stripe webhook → create record in `bid_reviews` table (status `intake`).
 2. Customer fills form → record updated with files + scope info.
 3. Pipeline picks up new intake records (n8n cron every 30 min) → calls
-   `agents.run_sales(mode="bid_review_draft", payload=...)` → stores
-   draft in `draft_review` field, status flips to `drafted`.
-4. **Approval gate.** Aranit (or designate) reads the draft, makes
-   edits, sets status to `approved`.
-5. Pipeline emails the customer the final PDF (status `sent`).
-6. 7 days later, follow-up email asks: "did it help? would you book a
-   GC quote?"
+   `agents.run_sales(mode="bid_review_draft", payload=...)`.
+4. **Auto-ship gate.** The sales agent emits `ship_decision`:
+   - `ship` (confidence ≥ 0.85) → runtime renders the PDF and emails it
+     to the customer. Status flips to `sent`.
+   - `rewrite_once` → runtime calls the agent again with the prior
+     draft. If still under threshold, treat as `do_not_ship_auto_refund`.
+   - `do_not_ship_auto_refund` → runtime triggers a Stripe refund and
+     sends the funnel-agent-drafted apology email. Status `refunded`.
+5. 7 days after `sent`, runtime sends a follow-up email: "did the
+   review help? have you sent the three contractor questions yet?"
 
 ## Output format (the PDF customer receives)
 
@@ -116,7 +125,7 @@ Single-bid review (2 pages):
 - Three specific, copy-paste-ready questions tailored to the bid
 - A footer with the disclaimer:
 
-> Reno Reality AI is an editorial brand. This review is informational,
+> RenoReceipts is an editorial brand. This review is informational,
 > not a code or legal opinion. Confirm permit and code specifics with
 > your filing professional or local DOB / construction office.
 
@@ -124,23 +133,24 @@ Two-bid comparison (3 pages): page 1 summary, page 2 normalized
 side-by-side line item table, page 3 recommendation + three questions
 for each contractor.
 
-## Approval template (internal)
+## Auto-ship safety net
 
-When the agent's draft is ready, this email goes to Aranit:
+The brand moat is being right. The agent's self-check is the gate, but
+the system has three additional safety nets that all run automatically:
 
-```
-Subject: Bid review ready for approval — <customer email> (<project>)
+1. **Hard rules in the sales prompt** — no specific reader pricing, no
+   code/permit declarations, no named-contractor dunking, three
+   actionable questions required. Any failure forces
+   `ship_decision: "do_not_ship_auto_refund"`.
+2. **Confidence floor** — `POST_CONFIDENCE_THRESHOLD` env (default
+   0.85) is the auto-ship threshold. Lower it carefully; raise it any
+   time you see a bad review go out.
+3. **Auto-refund preference** — when in doubt, the agent is instructed
+   to refund. A clean refund is a feature, not a failure. We'd rather
+   ship 80% of paid reviews and keep the brand intact than ship 100%
+   and get one wrong.
 
-Customer: <name>, <email>
-Project: <type>, <location>
-Coverage score: <X>/10
-Flags: <count>
-Files: <links>
-
-Draft review: <link to admin URL>
-
-Approve / Edit / Refund?
-```
-
-Don't auto-send anything that comes from the bid review agent. The brand
-moat is being right; one bad review burns it.
+If a bad review ever does ship, log it in `data/bad_reviews.md`,
+tighten the relevant prompt section, and raise
+`POST_CONFIDENCE_THRESHOLD` for the bid_review_draft mode in
+`src/posting.py` until you've recalibrated.

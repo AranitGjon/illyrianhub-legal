@@ -153,7 +153,7 @@ create table if not exists bid_reviews (
 );
 
 -- =====================================================================
--- 9. leads — qualified construction leads for Illyrian Group Corp.
+-- 9. leads — qualified construction leads, routed to vetted partner GCs by region (config/partners.yaml)
 -- =====================================================================
 create table if not exists leads (
     id              uuid primary key default gen_random_uuid(),
@@ -170,7 +170,8 @@ create table if not exists leads (
     photos          jsonb not null default '[]'::jsonb,
     qualification   text not null default 'cold'  -- cold | warm | hot
         check (qualification in ('cold', 'warm', 'hot')),
-    routed_to_illyrian_at timestamptz,
+    routed_to_partner_at timestamptz,
+    partner_id      text,                      -- key from config/partners.yaml
     notes           text
 );
 

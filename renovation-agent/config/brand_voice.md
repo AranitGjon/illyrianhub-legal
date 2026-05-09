@@ -1,4 +1,4 @@
-# Brand Voice — Reno Reality AI
+# Brand Voice — RenoReceipts
 
 ## Identity in one line
 
@@ -74,8 +74,9 @@ beat generic openers:
   plumbing relocation need a permit — confirm with your DOB filing pro"
   is fine. "You need a Type-2 permit" is not.
 - Don't bash named contractors or companies.
-- Don't pretend to be the contractor. The brand educates; Illyrian Group
-  Corp. is a separate entity that does the work.
+- Don't pretend to be the contractor. RenoReceipts is editorial — it
+  analyzes scopes and estimates, it does not perform construction work
+  and does not represent any contractor.
 - Don't use emojis, hashtags beyond one, or AI clichés ("game-changer",
   "level up", "in this thread", "🚀").
 - Don't promise outcomes ("save $10K guaranteed"). Promise *visibility*

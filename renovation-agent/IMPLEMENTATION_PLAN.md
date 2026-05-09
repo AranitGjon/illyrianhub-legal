@@ -1,62 +1,77 @@
 # Implementation Plan
 
-Goal: an AI-operated media + funnel business in the **AI Renovation Advisor**
-niche that generates **$500 first revenue → $2,000/mo → consistent NYC/NJ
-construction leads** for Illyrian Group Corp.
+Goal: a fully-automated AI media + funnel business in the **NYC/NJ
+renovation cost reality** niche under the brand **RenoReceipts**.
+Revenue ladder: $500 first revenue → $2,000/mo → $5,000/mo combined.
 
-The plan is organised in revenue gates. Don't build the next phase until the
-current one has produced results.
+The plan is organised in revenue gates. Don't expand the next phase
+until the current one has produced results.
 
 ---
 
-## Phase 0 — Foundation (this commit)
+## Phase 0 — Foundation (this branch)
 
-Already done in this branch:
+Already done:
 
+- [x] Brand: RenoReceipts. Tagline: "We show you the math contractors
+      don't put on the page."
 - [x] Niche definition + brand voice (`config/`)
 - [x] Database schema (`schema/schema.sql`)
-- [x] Prompt templates for all 7 agents (`prompts/`)
-- [x] Python pipeline that runs research → strategy → writing → visual
-      and writes JSON to `data/` (`src/`)
-- [x] n8n workflow skeleton (`automation/n8n_workflow.json`)
-- [x] Landing page at `/renovation/` with email capture
+- [x] Seven agent prompt templates with **auto-ship + auto-rewrite +
+      auto-skip rules** baked in (`prompts/`)
+- [x] Python pipeline with rewrite loop (`src/pipeline.py`)
+- [x] Auto-poster (`src/posting.py`) — Typefully / Buffer / Publer
+- [x] n8n workflow with three automated flows (daily content,
+      bid-review sweep, replies sweep)
+- [x] Live landing page at `/renovation/` with email capture
 - [x] Lead magnet outline (NYC/NJ Renovation Cost Reality Checklist)
-- [x] 5-email welcome sequence
+- [x] 5-email welcome sequence (agent-drafted, agent-sent)
 - [x] 7 low-ticket digital product outlines
-- [x] Mid-ticket bid-review intake spec
-- [x] Approval gates documented in code
+- [x] Mid-ticket bid-review intake spec, fully automated incl. refunds
+- [x] Hard rules enforced as **agent self-rejection**, not human gates
 
-**Acceptance:** `python -m src.cli daily` produces a `data/<date>/` folder
-containing 20 ideas, 5 X posts, 1 short video script, and (weekly) 1 thread.
+**Acceptance:** `python -m src.cli daily` produces a `data/<date>/`
+folder containing 20 ideas, ~5 X posts, 1 short script, and (weekly)
+1 thread; with `POST_AUTOMATICALLY=1`, anything that passes
+self-check ships to the configured scheduler.
 
 ---
 
-## Phase 1 — Manual loop, prove the content works (Week 1–2)
+## Phase 1 — Wire the keys, let it run (Week 1)
 
-Goal: post for 14 consecutive days and get **>5,000 impressions on a single
-post** before automating anything.
+Goal: pipeline running daily on a server with `POST_AUTOMATICALLY=1`.
+14 days of agent-driven posting before evaluating.
 
-1. Set up faceless brand
-   - [ ] Pick a handle. Recommended: `@RenoRealityAI` or `@RenoRedFlags`.
-   - [ ] X account, TikTok, IG, YouTube. Same handle on all four.
-   - [ ] Bio: "AI breaks down NYC/NJ renovation costs, scopes, and contractor
-         red flags. Free checklist below."
+1. Brand handles
+   - [ ] Create `@RenoReceipts` on X, TikTok, IG, YouTube. Same handle.
+   - [ ] Bio: "We show you the math contractors don't put on the page.
+         NYC/NJ scopes, bids, red flags. Free checklist below."
    - [ ] Profile pic: simple geometric mark (no face).
-2. Get API keys
-   - [ ] `ANTHROPIC_API_KEY` from console.anthropic.com
-   - [ ] `OPENAI_API_KEY` (fallback) from platform.openai.com
-   - [ ] Drop both in `renovation-agent/.env`
-3. Run the pipeline daily
-   - [ ] `python -m src.cli daily` every morning, 7am
-   - [ ] Review the 5 X drafts, pick 3, light-edit, post manually
-   - [ ] Post 1 short script as TikTok / Reel / Short
-4. Track manually in `content_calendar.csv`
-   - [ ] Date, platform, post URL, hook, format, views, likes, comments,
-         shares, follows
+2. API keys (drop in `.env`)
+   - [ ] `ANTHROPIC_API_KEY` (primary LLM)
+   - [ ] `OPENAI_API_KEY` (fallback LLM)
+   - [ ] `TYPEFULLY_API_KEY` (or `BUFFER_*` / `PUBLER_*`)
+   - [ ] `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`
+   - [ ] `BEEHIIV_API_KEY` + `BEEHIIV_PUBLICATION_ID`
+3. Deploy the pipeline
+   - [ ] Run on a small VPS (a $5 DigitalOcean droplet handles it),
+         systemd unit + cron, or Render / Fly. Whatever's easiest.
+   - [ ] Set `POST_AUTOMATICALLY=1` in the env file.
+   - [ ] Import `automation/n8n_workflow.json` into your n8n instance,
+         connect the credentials.
+4. Watch the first 14 days
+   - [ ] One Slack ping per day from the n8n heartbeat node tells
+         you posted/shipped/skipped counts. That's the only "human in
+         the loop" — and it's read-only.
+   - [ ] Spot-check 3 random posts on X each evening. If anything
+         crosses a hard rule, raise `POST_CONFIDENCE_THRESHOLD` from
+         0.85 → 0.90 in the env, redeploy.
 5. Decision gate
-   - **Pass:** if any post crosses 5k impressions, advance to Phase 2.
-   - **Fail:** if 14 days with no traction, change the *hook style* (not
-     the niche). Update `prompts/writing_agent.md` "hook patterns" section.
+   - **Pass:** any single post crosses 5k impressions in 14 days →
+     advance to Phase 2.
+   - **Fail:** if engagement is flat, the *hook patterns* in
+     `config/brand_voice.md` are wrong for this niche/audience.
+     Update them, redeploy. Don't change the niche.
 
 ---
 
@@ -65,99 +80,109 @@ post** before automating anything.
 Goal: **100 email subscribers** from the lead magnet.
 
 1. Publish landing page
-   - [ ] Push branch, deploy to whatever hosts the existing `/privacy` and
-         `/terms` pages.
-   - [ ] Map `renovation.illyrianhub.com` (or `illyrianhub.com/renovation`)
-         to `/renovation/index.html`.
+   - [ ] Deploy this repo (or just `/renovation/`) to Cloudflare Pages
+         / Vercel / Netlify. Domain: `renoreceipts.com` or similar.
+   - [ ] Verify form posts to your email provider.
 2. Connect form to email provider
-   - [ ] Beehiiv (recommended — newsletter + pixel) or ConvertKit.
-   - [ ] Replace `action="/api/subscribe"` in `renovation/index.html` with
-         your provider's endpoint.
+   - [ ] Beehiiv (recommended) or ConvertKit.
+   - [ ] Replace `action="/api/subscribe"` in `renovation/index.html`
+         with the provider's hosted form endpoint, OR write the small
+         backend handler that proxies to the provider's API.
 3. Build the lead magnet PDF
-   - [ ] Use `funnel/lead_magnet_outline.md` as the source.
-   - [ ] Lay out in Canva or Google Docs → export PDF.
-   - [ ] Host on Google Drive (anyone-with-link) and put the link in
-         provider's "welcome" email.
-4. Wire the welcome sequence
-   - [ ] Paste the 5 emails from `funnel/email_sequence.md` into the
-         provider, set send delays (0, 1d, 3d, 5d, 7d).
+   - [ ] Run `python -m src.cli funnel --target lead_magnet` to
+         regenerate the outline.
+   - [ ] Lay out in Canva → export PDF → host on Drive.
+   - [ ] Put the Drive link in Email 1 of the welcome sequence.
+4. Wire the 5-email welcome sequence
+   - [ ] Run `python -m src.cli funnel --target email_1` (and 2…5)
+         to regenerate; paste each into your provider with the listed
+         delays (0, 24h, 72h, 120h, 168h).
 5. Drive traffic
-   - [ ] Every X / TikTok bio link → landing page.
-   - [ ] CTA at the end of every thread.
-   - [ ] One pinned post on each profile.
+   - [ ] Bio link → landing page on every profile.
+   - [ ] Pinned post on each profile.
+   - [ ] CTA in every thread + 1 of every 5 X posts.
 6. Decision gate
-   - **Pass:** 100+ subs and >25% open rate. Advance to Phase 3.
-   - **Fail:** if click-through from posts is <2%, the hook on the post is
-     wrong. If click-through is fine but signup rate is <30%, the landing
-     page promise is wrong.
+   - **Pass:** 100+ subs and ≥25% open rate. Advance to Phase 3.
+   - **Fail diagnosis:**
+     - <2% click-through from posts → hook is wrong. Tighten
+       `brand_voice.md`.
+     - Click-through fine, signup rate <30% → landing page promise
+       is wrong. Run `python -m src.cli funnel --target landing_page`
+       and A/B the new copy.
 
 ---
 
-## Phase 3 — First revenue, low-ticket products (Week 3–6)
+## Phase 3 — First revenue from low-ticket products (Week 3–6)
 
-Goal: **first $500** from digital products. 17 sales × $29 average = $493.
+Goal: **first $500** from digital products.
 
 1. Pick the first product
-   - [ ] Recommended: "Bathroom Renovation Scope of Work Template" — $29.
-   - [ ] Reason: bathrooms are the #1 search topic and the scope is short
-         enough to deliver fast.
+   - [ ] Bathroom Renovation Scope of Work Template — $29.
 2. Build it
    - [ ] Use `funnel/digital_products.md` Product 1 outline.
-   - [ ] Write in Google Docs → export PDF + editable .docx + Notion link.
-   - [ ] Bundle = PDF + DOCX + Notion duplicate link.
+   - [ ] Google Docs → PDF + .docx + Notion duplicate link.
 3. Sell it
    - [ ] Stripe Payment Link or Gumroad. Gumroad is faster.
-   - [ ] Email 4 of the welcome sequence already pitches this — just drop
-         the link in.
+   - [ ] Email 4 already pitches it — paste the link in.
    - [ ] Pin a sales post on each profile.
 4. Build product 2 only after product 1 has 5 sales.
 5. Decision gate
    - **Pass:** $500 collected. Advance to Phase 4.
-   - **Fail:** if landing page converts but product doesn't, the offer is
-     wrong (price, deliverable, or trust). If the email list doesn't
-     convert, the welcome sequence is too soft — tighten Email 4.
+   - **Fail:** if landing converts but product doesn't → offer is
+     wrong (price, deliverable, trust). If email list doesn't
+     convert → tighten Email 4.
 
 ---
 
-## Phase 4 — Mid-ticket: paid bid reviews (Week 6–10)
+## Phase 4 — Mid-ticket: paid bid reviews on autopilot (Week 6–10)
 
-Goal: **$2,000 / month** recurring. 10 bid reviews × $199 = $1,990.
+Goal: **$2,000/month** from bid reviews. ~10 reviews × $199 average.
 
 1. Publish the bid-review intake
-   - [ ] Use `funnel/bid_review_intake.md` as the form schema.
-   - [ ] Build form in Tally, Typeform, or Airtable Forms.
-   - [ ] Stripe link as the gate — pay before submitting estimate.
-2. Wire the agent
-   - [ ] `prompts/sales_agent.md` already drafts the review skeleton.
-   - [ ] **Approval gate**: you read every review before it goes out.
-         Never let the agent send a review unread.
-3. Pricing
-   - [ ] $149 single-bid review, $299 two-bid comparison.
-4. Promotion
-   - [ ] Add to Email 5 of the welcome sequence.
-   - [ ] Mention in 1 of every 7 X posts ("Got a renovation estimate? I
-         review them — link in bio").
+   - [ ] Build the form in Tally / Typeform per
+         `funnel/bid_review_intake.md` schema.
+   - [ ] Stripe Payment Link is the gate ($149 single, $299 compare).
+2. Wire the auto-ship loop
+   - [ ] n8n workflow's "Every 30m (bid reviews)" flow handles this
+         end-to-end: agent drafts → self-checks → ships PDF or
+         auto-refunds. Implement the `bid_reviews_sweep` CLI command
+         in `src/cli.py` (skeleton in `automation/n8n_workflow.json`
+         notes).
+3. Promotion
+   - [ ] Email 5 of the welcome sequence already pitches this.
+   - [ ] 1 of every 7 X posts mentions it.
+4. Watch the first 5 reviews
+   - [ ] Read each one after it's shipped. If any cross a hard rule,
+         raise `POST_CONFIDENCE_THRESHOLD` and tighten the relevant
+         prompt section.
+   - [ ] Auto-refunds are a feature. If the agent is refunding more
+         than 30% of intakes, the prompt is too strict — soften it.
 5. Decision gate
    - **Pass:** consistent $2k/mo for 2 months. Advance to Phase 5.
 
 ---
 
-## Phase 5 — Lead routing to Illyrian Group Corp. (ongoing)
+## Phase 5 — High-tier: sponsorships + partner referrals (ongoing)
 
-Goal: at least **2 qualified NYC/NJ project leads / month** routed to your
-real construction business.
+Goal: **$5,000/mo combined** from sponsored content + referral fees.
 
-1. Lead qualification rules (already in `prompts/sales_agent.md`)
-   - Location must be NYC, Long Island, or NJ within 30 mi of the city.
-   - Project type: bath, kitchen, full gut, or property turnover.
-   - Budget realistic for the scope.
-   - Timeline within 6 months.
-2. Hand-off
-   - Hot lead → Slack / email to you within 1h.
-   - You make first contact in your real name and Illyrian Group brand.
-   - The faceless content brand never claims to be the contractor.
+1. Sponsorship inbound
+   - [ ] Add a "sponsor inquiries" line to the bio.
+   - [ ] When a brand DMs, the sales agent qualifies (relevance,
+         budget, deliverable spec) and either drafts a yes/proposal
+         or auto-declines.
+   - [ ] Every sponsored post starts with "sponsored:" — enforced by
+         the writing agent's hard rules.
+2. Partner referrals
+   - [ ] Create `config/partners.yaml` with vetted partner GCs by
+         region (zip prefix → contractor email + license number).
+   - [ ] Hot leads from the sales agent's `lead_qualification` mode
+         trigger the funnel agent's `partner_referral_intro` email.
+   - [ ] The intro email always includes the disclosure: "RenoReceipts
+         doesn't perform construction. We collect a referral fee on
+         closed projects from this partner."
 3. Decision gate
-   - **Pass:** 2+ closed projects from agent leads. Now consider paid ads.
+   - **Pass:** $5k/mo combined. Now consider paid ads.
 
 ---
 
@@ -165,35 +190,37 @@ real construction business.
 
 - Paid ads (Meta + YouTube) on the proven hooks.
 - Second niche channel (commercial renovation? landlord turnovers?).
-- Sponsorships (material brands, permit-expediter services).
-- Hire one part-time editor to cut shorts from your phone footage.
+- More partner GCs in more regions.
 
-Do not start Phase 6 until Phase 5 has produced at least 2 closed projects.
-The temptation will be to scale on engagement metrics; resist.
+Don't start Phase 6 until Phase 5 has produced 2 months of $5k+.
 
 ---
 
 ## Standing rules
 
-- **Approval gates are non-negotiable.** Re-read the table in `README.md`
-  every time you change a prompt.
-- **No specific pricing without your approval.** The writing agent must say
-  "ranges in NYC are typically X–Y" not "your bath will cost $Z".
-- **No legal / permit claims without your approval.** "Check your local
-  DOB" is fine; "you need a Type-2 permit" is not.
-- **The faceless brand and Illyrian Group Corp. are separate.** The brand
-  educates; Illyrian Group sells construction. Never blur them in copy.
+- **No human approval queue.** The agents grade themselves and the
+  runtime obeys the grade. If a bad output ships, raise the threshold,
+  tighten the prompt, redeploy. Don't add a manual review step — that
+  defeats the point.
+- **Hard rules in prompts, not in pipeline code.** Easier to tune.
+- **The brand never claims to be the contractor.** Editorial only.
+- **No specific reader pricing without a verified source.** Ranges
+  with citations only.
+- **No legal / code declarations.** Defer to filing pros + DOB.
 
 ---
 
 ## Cost ceiling
 
-Until Phase 3 has produced revenue, monthly spend cap is **$50**:
+Until Phase 3 has produced revenue, monthly spend cap is **$80**:
 
-- Anthropic API: ~$15/mo at MVP volume
+- Anthropic API: ~$25/mo at Phase 1 volume (Opus for strategy/research,
+  Sonnet for drafting)
 - OpenAI API (fallback): ~$5/mo
-- Beehiiv free tier: $0
+- VPS for the pipeline + n8n: ~$10/mo
+- Beehiiv free tier: $0 until 2,500 subs
 - Gumroad: 10% of sales, no fixed cost
-- Domain / hosting: already paid
+- Domain: ~$15/yr
 
-If spend exceeds $50/mo before $500 revenue, stop and debug.
+If spend exceeds $80/mo before $500 revenue, lower the daily slot count
+in `src/pipeline.py:slots_for_today()` and debug.

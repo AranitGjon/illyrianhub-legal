@@ -1,7 +1,7 @@
 # Welcome Email Sequence (5 emails)
 
 Paste each into your email provider (Beehiiv recommended, ConvertKit
-also fine). Set send delays as listed. From-name: "Reno Reality AI".
+also fine). Set send delays as listed. From-name: "RenoReceipts".
 
 The sequence promises one specific thing per email and ends each with a
 single next step. Don't add upsells to Emails 1–3.
@@ -31,7 +31,7 @@ they fail anywhere else.
 I'll send a real example tomorrow — a $14K Astoria bath bid with the
 missing line items called out.
 
-— Reno Reality AI
+— RenoReceipts
 ```
 
 CTA: link to PDF.
@@ -75,7 +75,7 @@ If you've got a bid in front of you, run it against pages 3 and 4 of
 the checklist. If you don't, this is the kind of mistake to know about
 before you ask for one.
 
-— Reno Reality AI
+— RenoReceipts
 
 P.S. Tomorrow: the 5 red flags I see most often in NYC/NJ bids. Save
 this email — I'll reference it again on Wednesday.
@@ -129,7 +129,7 @@ against this checklist and send back three contractor questions in
 
 [Send my bid for review →]
 
-— Reno Reality AI
+— RenoReceipts
 
 P.S. Friday: a template you can use to write your own scope of work
 before you even ask for an estimate. That changes the whole
@@ -179,7 +179,7 @@ conversation easier.
 
 [Get the bath scope template →]
 
-— Reno Reality AI
+— RenoReceipts
 
 P.S. If you'd rather just hand your existing bid to me and have me
 mark it up, that's the bid review service from Wednesday's email —
@@ -222,13 +222,16 @@ Send what you've got.
 
 [Send my bid for review →]
 
-— Reno Reality AI
+— RenoReceipts
 
-P.S. If you ever need a real GC quote in NYC, Long Island, or northern
-NJ, reply to this email. I can route you to a separately-licensed
-general contractor I've worked with — Illyrian Group Corp. We never
-sell construction through this newsletter, but I'll make introductions
-when the project fits.
+P.S. If you're getting close to actually hiring, reply to this email
+with what you're working on. RenoReceipts doesn't perform construction
+and doesn't sell GC services — we're editorial. But if your project
+fits a vetted partner GC in your zip, I'll make a clean introduction
+(with the disclosure that we collect a referral fee on closed
+projects). No partner in your zip yet? You'll just hear back with
+"send your bids when you have them, I'll review them for free this
+once."
 ```
 
 CTA: bid review.

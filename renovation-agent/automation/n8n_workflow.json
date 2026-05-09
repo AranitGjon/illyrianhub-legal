@@ -1,5 +1,5 @@
 {
-  "name": "Reno Reality AI — Daily Pipeline",
+  "name": "RenoReceipts — Daily Pipeline (fully automated)",
   "nodes": [
     {
       "parameters": {
@@ -20,18 +20,17 @@
     },
     {
       "parameters": {
-        "command": "cd /opt/reno && /opt/reno/.venv/bin/python -m src.cli daily"
+        "command": "cd /opt/reno && POST_AUTOMATICALLY=1 /opt/reno/.venv/bin/python -m src.cli daily"
       },
-      "name": "Run pipeline",
+      "name": "Run pipeline (auto-post)",
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [440, 300],
-      "notes": "Replace /opt/reno with your deploy path. The CLI writes artifacts to data/<date>/ and SQLite."
+      "notes": "POST_AUTOMATICALLY=1 makes the pipeline push drafts whose ship_decision=='ship' and confidence>=POST_CONFIDENCE_THRESHOLD straight to the scheduling provider (TYPEFULLY by default). Set POSTING_PROVIDER + the provider's API key in the systemd unit env file or the docker-compose env. Drafts that don't pass self-check are skipped automatically — no human queue."
     },
     {
       "parameters": {
-        "fileSelector": "/opt/reno/data/{{$now.format('yyyy-MM-dd')}}/00_summary.json",
-        "options": {}
+        "fileSelector": "/opt/reno/data/{{$now.format('yyyy-MM-dd')}}/00_summary.json"
       },
       "name": "Read summary",
       "type": "n8n-nodes-base.readBinaryFile",
@@ -40,8 +39,7 @@
     },
     {
       "parameters": {
-        "operation": "fromJson",
-        "options": {}
+        "operation": "fromJson"
       },
       "name": "Parse summary",
       "type": "n8n-nodes-base.moveBinaryData",
@@ -50,31 +48,15 @@
     },
     {
       "parameters": {
-        "channel": "#reno-content",
-        "text": "Daily run complete: {{$json.drafts_count}} drafts, {{$json.review_flags_total}} flags. Review queue: <{{$env.REVIEW_BASE_URL}}/review/{{$now.format('yyyy-MM-dd')}}|open>",
+        "channel": "#reno-ops",
+        "text": "RenoReceipts daily run: posted={{$json.posts_sent}}, shipped={{$json.drafts_shipped}}, skipped={{$json.drafts_skipped}}. Run dir: {{$json.run_dir}}",
         "otherOptions": {}
       },
-      "name": "Post to Slack",
+      "name": "Ops ping (Slack)",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
-      "position": [1100, 200],
-      "notes": "Set SLACK_BOT_TOKEN credential. Channel can be DM if you prefer."
-    },
-    {
-      "parameters": {
-        "url": "={{$env.AIRTABLE_BASE_URL}}/Drafts",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "airtableTokenApi",
-        "method": "POST",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={\n  \"records\": [\n    {\n      \"fields\": {\n        \"Date\": \"{{$now.format('yyyy-MM-dd')}}\",\n        \"Drafts\": {{$json.drafts_count}},\n        \"Flags\": {{$json.review_flags_total}},\n        \"Run dir\": \"{{$json.run_dir}}\"\n      }\n    }\n  ]\n}"
-      },
-      "name": "Log run to Airtable",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4,
-      "position": [1100, 400],
-      "notes": "Optional. Tracks runs for the dashboard."
+      "position": [1100, 300],
+      "notes": "Optional. This is a heartbeat for monitoring, not an approval step. Removing this node does not stop posting."
     },
     {
       "parameters": {
@@ -82,98 +64,75 @@
           "interval": [
             {
               "field": "cronExpression",
-              "expression": "0 */6 * * *"
+              "expression": "*/30 * * * *"
             }
           ]
         }
       },
-      "name": "Every 6h",
+      "name": "Every 30m (bid reviews)",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.1,
       "position": [200, 600],
-      "notes": "Polls the Airtable review queue for newly approved drafts and pushes them to the scheduler."
+      "notes": "Polls Stripe + the intake form for new paid bid reviews and ships them automatically."
     },
     {
       "parameters": {
-        "url": "={{$env.AIRTABLE_BASE_URL}}/Drafts?filterByFormula={{ encodeURIComponent(\"AND({Status}='Approved',NOT({Sent}))\") }}",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "airtableTokenApi"
+        "command": "cd /opt/reno && /opt/reno/.venv/bin/python -m src.cli bid_reviews_sweep"
       },
-      "name": "Fetch approved drafts",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4,
-      "position": [440, 600]
+      "name": "Run bid review sweep",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [440, 600],
+      "notes": "Calls agents.run_sales(mode='bid_review_draft') for every intake record in 'intake' status, ships at confidence>=0.85, auto-refunds otherwise. Sends the apology email via the funnel agent. No human in the loop."
     },
     {
       "parameters": {
-        "batchSize": 1,
-        "options": {}
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "*/15 * * * *"
+            }
+          ]
+        }
       },
-      "name": "One at a time",
-      "type": "n8n-nodes-base.splitInBatches",
-      "typeVersion": 3,
-      "position": [680, 600]
+      "name": "Every 15m (replies)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [200, 900],
+      "notes": "Polls X / TikTok / IG mention APIs and runs the sales agent's comment_reply mode. Replies that score >=0.85 ship; lower scores are skipped, never queued."
     },
     {
       "parameters": {
-        "url": "https://api.typefully.com/v1/drafts/",
-        "authentication": "headerAuth",
-        "method": "POST",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={\n  \"content\": {{$json.fields.Body}},\n  \"share\": true\n}"
+        "command": "cd /opt/reno && /opt/reno/.venv/bin/python -m src.cli replies_sweep"
       },
-      "name": "Send to Typefully (X)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4,
-      "position": [920, 500],
-      "notes": "Use Typefully API key in header credential. For Buffer/Publer, swap the URL and payload."
-    },
-    {
-      "parameters": {
-        "url": "={{$env.AIRTABLE_BASE_URL}}/Drafts/{{$json.id}}",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "airtableTokenApi",
-        "method": "PATCH",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={\n  \"fields\": { \"Sent\": true, \"SentAt\": \"{{$now.toISO()}}\" }\n}"
-      },
-      "name": "Mark sent",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4,
-      "position": [1160, 500]
+      "name": "Run replies sweep",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [440, 900],
+      "notes": "Pulls new mentions/replies/DMs, runs sales agent in comment_reply mode for each, ships replies that pass self-check, logs the rest."
     }
   ],
   "connections": {
     "Daily 7am ET": {
-      "main": [[{"node": "Run pipeline", "type": "main", "index": 0}]]
+      "main": [[{"node": "Run pipeline (auto-post)", "type": "main", "index": 0}]]
     },
-    "Run pipeline": {
+    "Run pipeline (auto-post)": {
       "main": [[{"node": "Read summary", "type": "main", "index": 0}]]
     },
     "Read summary": {
       "main": [[{"node": "Parse summary", "type": "main", "index": 0}]]
     },
     "Parse summary": {
-      "main": [[
-        {"node": "Post to Slack", "type": "main", "index": 0},
-        {"node": "Log run to Airtable", "type": "main", "index": 0}
-      ]]
+      "main": [[{"node": "Ops ping (Slack)", "type": "main", "index": 0}]]
     },
-    "Every 6h": {
-      "main": [[{"node": "Fetch approved drafts", "type": "main", "index": 0}]]
+    "Every 30m (bid reviews)": {
+      "main": [[{"node": "Run bid review sweep", "type": "main", "index": 0}]]
     },
-    "Fetch approved drafts": {
-      "main": [[{"node": "One at a time", "type": "main", "index": 0}]]
-    },
-    "One at a time": {
-      "main": [[{"node": "Send to Typefully (X)", "type": "main", "index": 0}]]
-    },
-    "Send to Typefully (X)": {
-      "main": [[{"node": "Mark sent", "type": "main", "index": 0}]]
+    "Every 15m (replies)": {
+      "main": [[{"node": "Run replies sweep", "type": "main", "index": 0}]]
     }
   },
   "settings": {"executionOrder": "v1"},
-  "_notes": "Two flows in one workflow: (1) daily generation 7am, posts a Slack ping with link to the review queue; (2) every 6h, picks up Approved drafts from Airtable and pushes them to Typefully (or Buffer/Publer — swap the HTTP node). Replace AIRTABLE_BASE_URL, REVIEW_BASE_URL, and the Typefully API key credential. Airtable schema: a 'Drafts' table with Body (long text), Status (single select: Draft/Approved/Rejected), Sent (checkbox), SentAt (datetime), Date (date)."
+  "_notes": "Three independent flows, all fully automated: (1) daily 7am content generation + auto-post via Typefully/Buffer/Publer; (2) every 30m, sweep paid bid review intakes — agent drafts, self-checks, ships or auto-refunds; (3) every 15m, sweep mentions/DMs and reply automatically when confidence>=0.85. The Slack node is a heartbeat for monitoring, not an approval step. Required env: ANTHROPIC_API_KEY, OPENAI_API_KEY, POSTING_PROVIDER (typefully|buffer|publer), TYPEFULLY_API_KEY (or BUFFER_*/PUBLER_*), STRIPE_SECRET_KEY, BEEHIIV_API_KEY (or other email provider). The CLI subcommands `bid_reviews_sweep` and `replies_sweep` need to be implemented in src/cli.py for those flows to run; the daily flow runs as-is."
 }

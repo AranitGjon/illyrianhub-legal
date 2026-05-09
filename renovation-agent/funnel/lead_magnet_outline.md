@@ -176,7 +176,7 @@ answer.
 
 ## Footer — Next step
 
-Want a second set of eyes on your actual bid? Reno Reality AI does paid
+Want a second set of eyes on your actual bid? RenoReceipts does paid
 bid reviews. $149 single bid, $299 two-bid comparison. We mark up your
 estimate against this checklist and send three more specific questions
 in 48 hours.
@@ -190,7 +190,7 @@ one.
 
 ## Compliance footer (REQUIRED on every PDF export)
 
-Reno Reality AI is an editorial brand. It is not a licensed contractor
+RenoReceipts is an editorial brand. It is not a licensed contractor
 and does not perform construction. Code and permit references are
 educational; confirm specifics with your local DOB / permit office or
 your filing professional. Pricing references are typical-range
