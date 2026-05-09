@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NYC/NJ Renovation Cost Reality Checklist — Reno Reality AI</title>
+<meta name="description" content="Free 6-page checklist. After 5 minutes you'll know if your contractor's estimate is a real scope or a placeholder. NYC and NJ specific.">
+<meta property="og:title" content="NYC/NJ Renovation Cost Reality Checklist">
+<meta property="og:description" content="See what your contractor's bid is missing — before you sign.">
+<meta property="og:type" content="website">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#f6f3ee;
+  --ink:#1a1a2e;
+  --muted:#5b5b75;
+  --line:#e2dccf;
+  --accent:#4f46e5;
+  --accent-ink:#fff;
+  --alert:#dc2626;
+  --safe:#059669;
+}
+html,body{background:var(--bg);color:var(--ink);
+  font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;
+  line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:680px;margin:0 auto;padding:48px 24px 96px}
+.brand{font-size:13px;font-weight:700;letter-spacing:.6px;color:var(--accent);text-transform:uppercase;margin-bottom:14px}
+h1{font-size:38px;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin-bottom:14px}
+h1 .accent{color:var(--accent)}
+.sub{font-size:18px;color:var(--muted);margin-bottom:28px}
+ul.bullets{list-style:none;margin:0 0 32px;padding:0}
+ul.bullets li{padding:10px 0 10px 30px;position:relative;font-size:16px;border-bottom:1px solid var(--line)}
+ul.bullets li:last-child{border-bottom:0}
+ul.bullets li::before{
+  content:"";position:absolute;left:0;top:16px;width:18px;height:18px;
+  background:var(--accent);border-radius:4px;
+}
+ul.bullets li::after{
+  content:"";position:absolute;left:5px;top:21px;width:8px;height:4px;
+  border-left:2px solid #fff;border-bottom:2px solid #fff;
+  transform:rotate(-45deg);
+}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:20px;
+  box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.card h2{font-size:20px;font-weight:700;margin-bottom:6px}
+.card p.lbl{font-size:14px;color:var(--muted);margin-bottom:14px}
+form{display:flex;flex-direction:column;gap:10px}
+label{font-size:13px;font-weight:600;color:var(--ink);text-transform:uppercase;letter-spacing:.4px}
+input,select{
+  width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:10px;
+  font-size:16px;background:#fff;color:var(--ink);
+  font-family:inherit
+}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.15)}
+.row{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+button{
+  background:var(--accent);color:var(--accent-ink);border:0;padding:16px 20px;
+  border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;
+  margin-top:6px;transition:transform .06s
+}
+button:hover{transform:translateY(-1px)}
+button:active{transform:translateY(0)}
+.trust{font-size:13px;color:var(--muted);margin-top:14px;text-align:center}
+.divider{height:1px;background:var(--line);margin:36px 0}
+.example{
+  background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:13px;line-height:1.6
+}
+.example .strike{color:var(--alert);text-decoration:line-through;text-decoration-thickness:2px}
+.example .check{color:var(--safe);font-weight:700}
+.foot{margin-top:48px;font-size:13px;color:var(--muted);text-align:center}
+.foot a{color:var(--muted);text-decoration:underline}
+.success{display:none;padding:24px;background:#ecfdf5;border:1px solid #86efac;border-radius:14px;color:#065f46}
+.success.show{display:block}
+.error{display:none;padding:14px;background:#fef2f2;border:1px solid #fca5a5;border-radius:10px;color:#991b1b;font-size:14px;margin-top:8px}
+.error.show{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="brand">Reno Reality AI</div>
+
+<h1>The contractor's estimate looks fine. <span class="accent">It probably isn't.</span></h1>
+
+<p class="sub">
+A free 6-page checklist. After 5 minutes you'll know if your bid is a real
+scope of work or a placeholder. NYC and NJ specific. No fluff.
+</p>
+
+<ul class="bullets">
+<li>Spot the line items missing from 4 out of 5 bathroom estimates</li>
+<li>Tell an "allowance" from a real specification — and what each one means for change orders</li>
+<li>Know which NYC plumbing / electrical work triggers a permit before the inspector tells you</li>
+<li>Three questions to send back to your contractor before you sign anything</li>
+<li>Brooklyn vs. Queens vs. Bergen — why the same scope doesn't cost the same</li>
+</ul>
+
+<div class="card">
+<h2>Send me the checklist</h2>
+<p class="lbl">Free. Instant download. No spam — one email a week and you can leave anytime.</p>
+<form id="signup" action="/api/subscribe" method="post">
+  <div>
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+  </div>
+  <div class="row">
+    <div>
+      <label for="project_type">Project</label>
+      <select id="project_type" name="project_type">
+        <option value="">— pick one —</option>
+        <option value="bath">Bathroom</option>
+        <option value="kitchen">Kitchen</option>
+        <option value="full_gut">Full gut</option>
+        <option value="turnover">Tenant turnover</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+    <div>
+      <label for="zip">Zip</label>
+      <input id="zip" name="zip" type="text" pattern="[0-9]{5}" maxlength="5" placeholder="10025">
+    </div>
+  </div>
+  <button type="submit">Send the checklist</button>
+  <div class="error" id="error"></div>
+</form>
+<p class="trust">Built by a NYC general contractor. Free version of a $149 paid bid review.</p>
+<div class="success" id="success">
+  <strong>Check your inbox.</strong> The checklist is on its way. If it's not there in 5 minutes, check spam.
+</div>
+</div>
+
+<div class="divider"></div>
+
+<h2 style="font-size:22px;font-weight:700;margin-bottom:14px">A 30-second taste of what's inside</h2>
+<div class="example">
+A real $14K Astoria bath estimate. The line item said:<br>
+<span class="strike">Demolition included.</span><br><br>
+A real demo line says:<br>
+<span class="check">Protect floors and adjacent rooms · remove fixtures, tile, and drywall to studs · cap plumbing and electrical · haul to dumpster · 2 days on site · permit not required for non-load-bearing.</span><br><br>
+"Demolition included" is a sentence. Not a scope.
+</div>
+
+<div class="foot">
+© Reno Reality AI · An IllyrianHub editorial brand ·
+<a href="/privacy">Privacy</a> ·
+<a href="/terms">Terms</a>
+<br><br>
+Reno Reality AI is an editorial brand. It is not a licensed contractor and does not perform construction. If you need a real GC quote in NYC / NJ, we route qualified inquiries to Illyrian Group Corp., a separately licensed general contractor.
+</div>
+
+</div>
+<script>
+(function(){
+  var form = document.getElementById('signup');
+  var success = document.getElementById('success');
+  var error = document.getElementById('error');
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    error.classList.remove('show');
+    var data = new FormData(form);
+    fetch(form.action, {method:'POST', body: data, headers:{'Accept':'application/json'}})
+      .then(function(r){
+        if(!r.ok) throw new Error('signup failed');
+        form.style.display = 'none';
+        success.classList.add('show');
+      })
+      .catch(function(){
+        error.textContent = "Something went wrong. Try again or email hi@illyrianhub.com.";
+        error.classList.add('show');
+      });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+# Niche configuration for the Renovation Agent.
+# Loaded by every agent prompt as the system context.
+
+brand:
+  name: "Reno Reality AI"
+  handle: "@RenoRealityAI"
+  tagline: "AI breaks down what NYC/NJ renovations actually cost — and where contractors hide the gaps."
+  faceless: true
+  parent_company: "Illyrian Group Corp."
+  parent_relationship: "Editorial brand. Never speaks as the contractor. Routes qualified NYC/NJ leads to Illyrian Group separately."
+
+niche:
+  primary: "Renovation cost reality and contractor red flags for NYC and NJ."
+  secondary:
+    - "Bathroom and kitchen renovation scopes of work"
+    - "Bid comparison and change-order traps"
+    - "Permits, DOB, and code basics for homeowners"
+    - "Landlord and property-manager turnover work"
+
+audience:
+  primary:
+    - "NYC / NJ homeowners about to renovate (especially bath / kitchen / full gut)"
+    - "Small landlords (1–10 doors) doing turnovers"
+    - "Property managers handling multiple buildings"
+  secondary:
+    - "Out-of-state buyers buying NYC / NJ real estate"
+    - "First-time GCs trying to write better proposals"
+  pains:
+    - "Don't know what a fair price is"
+    - "Can't tell a real estimate from a vague one"
+    - "Got burned by change orders before"
+    - "Don't know what should be in a scope of work"
+    - "Worry about permits and code"
+    - "Don't trust contractors but have to hire one"
+
+geography:
+  primary: "New York City (5 boroughs) + Long Island + Northern NJ within 30 mi of Manhattan"
+  why: "Highest renovation cost density, deepest pricing-trap audience, matches Illyrian Group service area."
+
+content_pillars:
+  - id: "cost_reality"
+    label: "Cost Reality"
+    description: "What things actually cost in NYC/NJ vs. the cheap quotes online."
+    examples:
+      - "Why a $12K bathroom renovation in NYC is usually fake"
+      - "What a real $35K bathroom in Brooklyn includes"
+      - "NYC vs. NJ: same bathroom, different price"
+  - id: "red_flags"
+    label: "Red Flags"
+    description: "Patterns in estimates and contractors that predict trouble."
+    examples:
+      - "Five red flags in contractor estimates"
+      - "When 'allowance' means 'change order'"
+      - "Why a one-page proposal is a warning sign"
+  - id: "scope_education"
+    label: "Scope Education"
+    description: "What a real scope of work should include."
+    examples:
+      - "Every line a bathroom scope should have"
+      - "Demolition isn't a line item — it's a paragraph"
+      - "Material specs vs. material allowances"
+  - id: "bid_comparison"
+    label: "Bid Comparison"
+    description: "How to actually compare two estimates."
+    examples:
+      - "Two $40K bathroom bids, only one is honest"
+      - "How to normalize bids on different scopes"
+      - "Apples-to-apples checklist"
+  - id: "landlord_turnover"
+    label: "Landlord Turnover"
+    description: "Repair / turnover work between tenants."
+    examples:
+      - "Cheap flooring mistakes landlords keep making"
+      - "Turnover punch list, NYC walk-up edition"
+  - id: "permits_code"
+    label: "Permits & Code"
+    description: "What homeowners get wrong about NYC DOB / NJ permits."
+    examples:
+      - "Plumbing work that always needs a permit in NYC"
+      - "When the inspector will fail your bathroom"
+
+competitors_and_inspirations:
+  - "@thejackbutler — short, punchy real-estate / contractor takes"
+  - "@ryneisma — design-build NYC perspective"
+  - "@TomTalksBuilds — UK builder, very direct"
+  - "Reddit r/HomeImprovement, r/Renovations, r/Construction"
+  - "Sweeten.com blog — NYC contractor pricing benchmarks"
+  - "Houzz cost guides — overinflated benchmarks, useful to debunk"
+
+keyword_seeds:
+  - "bathroom renovation cost NYC"
+  - "kitchen renovation NJ"
+  - "contractor red flags"
+  - "scope of work bathroom"
+  - "change order trap"
+  - "DOB permit bathroom"
+  - "co-op renovation rules"
+  - "condo alteration agreement"
+  - "tenant turnover repairs"
+  - "general contractor estimate review"
+
+posting_cadence:
+  x:
+    posts_per_day: 5
+    threads_per_week: 1
+  tiktok:
+    videos_per_day: 1
+  youtube_shorts:
+    videos_per_day: 1
+  instagram_reels:
+    videos_per_day: 1
+  linkedin:
+    posts_per_week: 3
+  newsletter:
+    sends_per_week: 1
+
+monetization_priorities:
+  - phase: 1
+    offer: "Lead magnet — NYC/NJ Renovation Cost Reality Checklist (free)"
+  - phase: 2
+    offer: "Low-ticket digital products ($19–$49)"
+  - phase: 3
+    offer: "Paid bid review ($149–$299)"
+  - phase: 4
+    offer: "Qualified construction leads → Illyrian Group Corp."

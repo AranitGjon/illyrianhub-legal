@@ -1,0 +1,179 @@
+{
+  "name": "Reno Reality AI — Daily Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * *"
+            }
+          ]
+        }
+      },
+      "name": "Daily 7am ET",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [200, 300],
+      "notes": "Triggers the daily pipeline at 7am Eastern."
+    },
+    {
+      "parameters": {
+        "command": "cd /opt/reno && /opt/reno/.venv/bin/python -m src.cli daily"
+      },
+      "name": "Run pipeline",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [440, 300],
+      "notes": "Replace /opt/reno with your deploy path. The CLI writes artifacts to data/<date>/ and SQLite."
+    },
+    {
+      "parameters": {
+        "fileSelector": "/opt/reno/data/{{$now.format('yyyy-MM-dd')}}/00_summary.json",
+        "options": {}
+      },
+      "name": "Read summary",
+      "type": "n8n-nodes-base.readBinaryFile",
+      "typeVersion": 1,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "options": {}
+      },
+      "name": "Parse summary",
+      "type": "n8n-nodes-base.moveBinaryData",
+      "typeVersion": 1,
+      "position": [880, 300]
+    },
+    {
+      "parameters": {
+        "channel": "#reno-content",
+        "text": "Daily run complete: {{$json.drafts_count}} drafts, {{$json.review_flags_total}} flags. Review queue: <{{$env.REVIEW_BASE_URL}}/review/{{$now.format('yyyy-MM-dd')}}|open>",
+        "otherOptions": {}
+      },
+      "name": "Post to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1100, 200],
+      "notes": "Set SLACK_BOT_TOKEN credential. Channel can be DM if you prefer."
+    },
+    {
+      "parameters": {
+        "url": "={{$env.AIRTABLE_BASE_URL}}/Drafts",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "airtableTokenApi",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"records\": [\n    {\n      \"fields\": {\n        \"Date\": \"{{$now.format('yyyy-MM-dd')}}\",\n        \"Drafts\": {{$json.drafts_count}},\n        \"Flags\": {{$json.review_flags_total}},\n        \"Run dir\": \"{{$json.run_dir}}\"\n      }\n    }\n  ]\n}"
+      },
+      "name": "Log run to Airtable",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1100, 400],
+      "notes": "Optional. Tracks runs for the dashboard."
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 */6 * * *"
+            }
+          ]
+        }
+      },
+      "name": "Every 6h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [200, 600],
+      "notes": "Polls the Airtable review queue for newly approved drafts and pushes them to the scheduler."
+    },
+    {
+      "parameters": {
+        "url": "={{$env.AIRTABLE_BASE_URL}}/Drafts?filterByFormula={{ encodeURIComponent(\"AND({Status}='Approved',NOT({Sent}))\") }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "airtableTokenApi"
+      },
+      "name": "Fetch approved drafts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [440, 600]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "name": "One at a time",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [680, 600]
+    },
+    {
+      "parameters": {
+        "url": "https://api.typefully.com/v1/drafts/",
+        "authentication": "headerAuth",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"content\": {{$json.fields.Body}},\n  \"share\": true\n}"
+      },
+      "name": "Send to Typefully (X)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [920, 500],
+      "notes": "Use Typefully API key in header credential. For Buffer/Publer, swap the URL and payload."
+    },
+    {
+      "parameters": {
+        "url": "={{$env.AIRTABLE_BASE_URL}}/Drafts/{{$json.id}}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "airtableTokenApi",
+        "method": "PATCH",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"fields\": { \"Sent\": true, \"SentAt\": \"{{$now.toISO()}}\" }\n}"
+      },
+      "name": "Mark sent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1160, 500]
+    }
+  ],
+  "connections": {
+    "Daily 7am ET": {
+      "main": [[{"node": "Run pipeline", "type": "main", "index": 0}]]
+    },
+    "Run pipeline": {
+      "main": [[{"node": "Read summary", "type": "main", "index": 0}]]
+    },
+    "Read summary": {
+      "main": [[{"node": "Parse summary", "type": "main", "index": 0}]]
+    },
+    "Parse summary": {
+      "main": [[
+        {"node": "Post to Slack", "type": "main", "index": 0},
+        {"node": "Log run to Airtable", "type": "main", "index": 0}
+      ]]
+    },
+    "Every 6h": {
+      "main": [[{"node": "Fetch approved drafts", "type": "main", "index": 0}]]
+    },
+    "Fetch approved drafts": {
+      "main": [[{"node": "One at a time", "type": "main", "index": 0}]]
+    },
+    "One at a time": {
+      "main": [[{"node": "Send to Typefully (X)", "type": "main", "index": 0}]]
+    },
+    "Send to Typefully (X)": {
+      "main": [[{"node": "Mark sent", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": {"executionOrder": "v1"},
+  "_notes": "Two flows in one workflow: (1) daily generation 7am, posts a Slack ping with link to the review queue; (2) every 6h, picks up Approved drafts from Airtable and pushes them to Typefully (or Buffer/Publer — swap the HTTP node). Replace AIRTABLE_BASE_URL, REVIEW_BASE_URL, and the Typefully API key credential. Airtable schema: a 'Drafts' table with Body (long text), Status (single select: Draft/Approved/Rejected), Sent (checkbox), SentAt (datetime), Date (date)."
+}
