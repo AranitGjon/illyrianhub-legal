@@ -1,0 +1,63 @@
+# RenoReceipts stack — agent + n8n scheduler + nginx for landing page.
+#
+# Bring up:  docker compose up -d
+# Stop:      docker compose down
+# Logs:      docker compose logs -f agent
+# One-off:   docker compose run --rm agent python -m src.cli daily --dry-run
+
+services:
+
+  # Daily pipeline — runs once per day via the host cron in deploy.sh,
+  # OR via the n8n schedule trigger below. Container exits after each
+  # run. Restart=no on purpose.
+  agent:
+    build: .
+    image: renoreceipts/agent:latest
+    container_name: reno-agent
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config:ro
+      - ./prompts:/app/prompts:ro
+    restart: "no"
+
+  # Workflow scheduler. Drives the daily cron + bid review sweep + replies
+  # sweep against the agent CLI inside the agent image.
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: reno-n8n
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5678:5678"   # bind to localhost; reverse-proxy via caddy/nginx if you want public auth
+    environment:
+      - N8N_HOST=${N8N_HOST:-localhost}
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=${N8N_BASIC_AUTH_USER:-admin}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_BASIC_AUTH_PASSWORD:?set N8N_BASIC_AUTH_PASSWORD in .env}
+      - GENERIC_TIMEZONE=${TZ:-America/New_York}
+      - N8N_RUNNERS_ENABLED=true
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./automation:/workflows:ro
+      - ./data:/data
+      # Mount the docker socket so n8n can shell into the agent container
+      # for the daily / sweep CLI calls.
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  # Static landing page (/renovation/ + /privacy + /terms).
+  web:
+    image: nginx:1.27-alpine
+    container_name: reno-web
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ../renovation:/usr/share/nginx/html/renovation:ro
+      - ../privacy.html:/usr/share/nginx/html/privacy.html:ro
+      - ../terms.html:/usr/share/nginx/html/terms.html:ro
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  n8n_data:
