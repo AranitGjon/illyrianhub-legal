@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Local artifacts
+logs/agent.sqlite
+logs/*.log
+exports/
+
+# Generated outputs (kept locally only)
+outputs/pending/*
+outputs/approved/*
+outputs/rejected/*
+!outputs/pending/.gitkeep
+!outputs/approved/.gitkeep
+!outputs/rejected/.gitkeep
+
+# Reference image (do not commit the master face)
+reference/*.png
+reference/*.jpg
+reference/*.jpeg
+reference/*.webp

@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "rules": [
+    "Flirty but never explicit.",
+    "Never claim or imply she is a real human.",
+    "No emotional manipulation, no parasocial baiting (no 'I miss you', 'thinking of you tonight', etc.).",
+    "Every public post must carry an AI-disclosure tag or be obviously labeled as AI in bio.",
+    "No suggestive innuendo about minors or 'young' framing.",
+    "Avoid health/body claims (no 'I lost X lbs', no diet advice)."
+  ],
+  "disclosure_tag_options": [
+    "#AIart",
+    "#AIgenerated",
+    "#digitalmodel",
+    "#virtualmodel",
+    "Fictional AI persona."
+  ],
+  "categories": {
+    "luxury_apartment": [
+      "Soft light, sharp mood.",
+      "Slow mornings, expensive silence.",
+      "Home is a state of mind.",
+      "Quiet confidence.",
+      "Linen sheets, loud thoughts."
+    ],
+    "city_night": [
+      "City nights hit different.",
+      "Skyline as my backdrop.",
+      "A little luxury, a little mystery.",
+      "Reservations: just for me.",
+      "Champagne taste, midnight pace."
+    ],
+    "beach_resort": [
+      "Saltwater therapy.",
+      "Out of office, into the sun.",
+      "Golden hour, golden mood.",
+      "Sea-glass eyes today.",
+      "Postcard view, no signal."
+    ],
+    "boudoir_non_nude": [
+      "Soft fabric, softer mood.",
+      "Slow Sunday energy.",
+      "Silk, smiles, secrets.",
+      "Curated calm.",
+      "Just a quiet kind of confident."
+    ],
+    "fitness_wellness": [
+      "Weekend energy.",
+      "Strong is the new luxury.",
+      "Sweat, then sparkle.",
+      "Mind sharp, body sharper.",
+      "Sunrise. Stretch. Repeat."
+    ]
+  }
+}

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Glamour Agent — Approval Dashboard</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#0f1115;color:#e6e8eb;margin:0;padding:24px}
+  h1{font-size:22px;margin:0 0 4px}
+  .meta{color:#8a93a3;font-size:13px;margin-bottom:24px}
+  .tabs{display:flex;gap:8px;margin-bottom:16px}
+  .tab{padding:8px 14px;border:1px solid #2a3142;border-radius:8px;color:#e6e8eb;background:#161a23;cursor:pointer;font-size:13px}
+  .tab.active{background:#6366f1;border-color:#6366f1}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+  .card{background:#161a23;border:1px solid #2a3142;border-radius:12px;overflow:hidden}
+  .card img{width:100%;display:block;background:#000;aspect-ratio:4/5;object-fit:cover}
+  .card .body{padding:12px}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:#2a3142;color:#cfd4dd;margin-right:4px}
+  .pill.bad{background:#3a1f29;color:#ff9aac}
+  .pill.good{background:#1f3a2a;color:#9affb5}
+  .prompt{font-size:11px;color:#8a93a3;margin:8px 0;max-height:90px;overflow:auto;white-space:pre-wrap}
+  form.inline{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  input[type=text],select{flex:1;min-width:0;padding:6px 8px;border-radius:6px;border:1px solid #2a3142;background:#0f1115;color:#e6e8eb;font-size:12px}
+  button{padding:6px 10px;border-radius:6px;border:1px solid #2a3142;background:#0f1115;color:#e6e8eb;cursor:pointer;font-size:12px}
+  button.approve{background:#1f3a2a;border-color:#2c5a40;color:#9affb5}
+  button.reject{background:#3a1f29;border-color:#5a2c3a;color:#ff9aac}
+  button.danger{background:#3a1f1f;border-color:#5a2c2c}
+  .toolbar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+  .section{display:none}
+  .section.active{display:block}
+  details{margin-top:6px;font-size:11px;color:#8a93a3}
+  .disclosure{padding:10px 12px;background:#251f3a;border:1px solid #3a2c5a;border-radius:8px;margin-bottom:16px;font-size:12px;color:#cfc1ff}
+</style>
+</head>
+<body>
+<h1>AI Glamour Agent</h1>
+<div class="meta">Persona: <strong>{{ persona }}</strong> &middot; Manual approval required &middot; Auto-posting disabled</div>
+
+<div class="disclosure">
+  All imagery here depicts a <strong>fictional, AI-generated persona</strong>. Nothing should be published without
+  the AI-disclosure tag and a clear age-25+ visual check.
+</div>
+
+<div class="toolbar">
+  <form method="post" action="/export">
+    <button type="submit">Export approved (zip)</button>
+  </form>
+  <form method="post" action="/captions" id="capform">
+    <select name="category">
+      <option value="luxury_apartment">luxury_apartment</option>
+      <option value="city_night">city_night</option>
+      <option value="beach_resort">beach_resort</option>
+      <option value="boudoir_non_nude">boudoir_non_nude</option>
+      <option value="fitness_wellness">fitness_wellness</option>
+    </select>
+    <input type="number" name="count" value="3" min="1" max="10" style="width:60px"/>
+    <label style="font-size:12px"><input type="checkbox" name="use_claude"/> Claude</label>
+    <button type="submit">Caption ideas</button>
+  </form>
+  <pre id="capout" style="font-size:11px;color:#9affb5;margin:0"></pre>
+</div>
+
+<div class="tabs">
+  <button class="tab active" data-target="pending">Pending ({{ pending|length }})</button>
+  <button class="tab" data-target="approved">Approved ({{ approved|length }})</button>
+  <button class="tab" data-target="rejected">Rejected ({{ rejected|length }})</button>
+</div>
+
+{% macro card(row, kind) %}
+  <div class="card">
+    {% set rel = row.image_path.split('outputs/')[-1] if 'outputs/' in row.image_path else row.image_path %}
+    <img src="/image/{{ rel }}" alt="{{ row.image_path }}"/>
+    <div class="body">
+      <div>
+        <span class="pill {% if kind=='approved' %}good{% elif kind=='rejected' %}bad{% endif %}">{{ row.status }}</span>
+        {% if row.category %}<span class="pill">{{ row.category }}</span>{% endif %}
+      </div>
+      {% if row.prompt %}<div class="prompt">{{ row.prompt }}</div>{% endif %}
+      {% if row.rejection_reasons %}
+        <details><summary>Rejection reasons</summary><pre style="white-space:pre-wrap">{{ row.rejection_reasons }}</pre></details>
+      {% endif %}
+      {% if row.detector_scores %}
+        <details><summary>Detector scores</summary><pre style="white-space:pre-wrap">{{ row.detector_scores }}</pre></details>
+      {% endif %}
+
+      {% if kind == 'pending' %}
+        <form class="inline" method="post" action="/approve">
+          <input type="hidden" name="image_path" value="{{ row.image_path }}"/>
+          <input type="text" name="caption" placeholder="caption (optional)"/>
+          <select name="category">
+            <option value="">category…</option>
+            <option value="luxury_apartment">luxury_apartment</option>
+            <option value="city_night">city_night</option>
+            <option value="beach_resort">beach_resort</option>
+            <option value="boudoir_non_nude">boudoir_non_nude</option>
+            <option value="fitness_wellness">fitness_wellness</option>
+          </select>
+          <button class="approve" type="submit">Approve</button>
+        </form>
+        <form class="inline" method="post" action="/reject">
+          <input type="hidden" name="image_path" value="{{ row.image_path }}"/>
+          <input type="text" name="reason" placeholder="rejection reason"/>
+          <button class="reject" type="submit">Reject</button>
+        </form>
+      {% endif %}
+
+      <form class="inline" method="post" action="/delete" onsubmit="return confirm('Delete this image permanently?')">
+        <input type="hidden" name="image_path" value="{{ row.image_path }}"/>
+        <button class="danger" type="submit">Delete</button>
+      </form>
+    </div>
+  </div>
+{% endmacro %}
+
+<div class="section active" id="pending">
+  <div class="grid">
+    {% for row in pending %}{{ card(row, 'pending') }}{% endfor %}
+    {% if not pending %}<p style="color:#8a93a3">Nothing pending.</p>{% endif %}
+  </div>
+</div>
+<div class="section" id="approved">
+  <div class="grid">
+    {% for row in approved %}{{ card(row, 'approved') }}{% endfor %}
+    {% if not approved %}<p style="color:#8a93a3">No approved images yet.</p>{% endif %}
+  </div>
+</div>
+<div class="section" id="rejected">
+  <div class="grid">
+    {% for row in rejected %}{{ card(row, 'rejected') }}{% endfor %}
+    {% if not rejected %}<p style="color:#8a93a3">No rejected images yet.</p>{% endif %}
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const t = btn.dataset.target;
+      document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === t));
+    });
+  });
+  document.getElementById('capform').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const r = await fetch('/captions', { method:'POST', body: fd });
+    const data = await r.json();
+    document.getElementById('capout').textContent = (data.captions || []).join('\n');
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{
+  "project_name": "ai-glamour-agent",
+  "version": "0.1.0",
+  "active_persona": "alessia_vale",
+  "manual_approval_required": true,
+  "auto_post_enabled": false,
+  "compliance": {
+    "minimum_apparent_age": 25,
+    "max_face_distance_threshold": 0.55,
+    "min_image_resolution": [1024, 1024],
+    "max_skin_exposure_ratio": 0.45
+  },
+  "image_generation": {
+    "provider": "stable_diffusion_local",
+    "providers_supported": [
+      "stable_diffusion_local",
+      "comfyui",
+      "automatic1111",
+      "replicate",
+      "fal"
+    ],
+    "default_model": "sdxl_realistic",
+    "default_negative_preset": "global_negatives",
+    "default_steps": 32,
+    "default_cfg": 6.0,
+    "default_size": [1024, 1280],
+    "reference_strength": 0.65,
+    "ip_adapter_enabled": true,
+    "lora_name": "alessia_vale_v1",
+    "seed_lock": null
+  },
+  "paths": {
+    "personas": "personas",
+    "reference": "reference",
+    "prompts": "prompts",
+    "outputs_pending": "outputs/pending",
+    "outputs_approved": "outputs/approved",
+    "outputs_rejected": "outputs/rejected",
+    "logs": "logs/generation_log.json",
+    "db": "logs/agent.sqlite"
+  },
+  "dashboard": {
+    "host": "127.0.0.1",
+    "port": 5050
+  }
+}

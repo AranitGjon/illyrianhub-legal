@@ -1,0 +1,102 @@
+{
+  "id": "alessia_vale",
+  "name": "Alessia Vale",
+  "age": 28,
+  "type": "fictional AI glamour / lifestyle model",
+  "disclosure": "Alessia Vale is a fully fictional, AI-generated digital persona. She is not a real person. All imagery is synthetic and produced by generative models.",
+  "appearance": {
+    "skin_tone": "olive",
+    "hair_color": "dark brown",
+    "hair_length": "long",
+    "hair_texture": "wavy",
+    "eye_color": "brown",
+    "eye_shape": "almond, slightly upturned",
+    "eyebrows": "defined, softly arched",
+    "nose": "straight, narrow bridge, refined tip",
+    "lips": "medium-full, natural symmetry, soft cupid's bow",
+    "face_shape": "soft oval with defined cheekbones and jawline",
+    "makeup": "soft glam: neutral bronze eye, subtle contour, glossy nude-rose lip",
+    "build": "athletic-slim adult woman, clearly 25+, mature adult features",
+    "distinguishing_marks": "small beauty mark above right upper lip"
+  },
+  "identity_lock_phrase": "the same fictional adult woman, Alessia Vale, age 28, preserving the exact same face, olive skin tone, long dark brown wavy hair, brown eyes, defined brows, straight refined nose, medium-full natural lips, soft oval face with defined cheekbones, and small beauty mark above the right upper lip from the reference identity image",
+  "style_settings": [
+    "luxury apartment",
+    "city nightlife",
+    "upscale hotel",
+    "beach resort",
+    "fitness lifestyle",
+    "mirror selfies",
+    "boudoir-inspired fashion"
+  ],
+  "clothing_allowed": [
+    "fitted dresses",
+    "eveningwear and cocktail dresses",
+    "swimwear (one-piece and modest bikini)",
+    "robes and silk kimonos",
+    "lingerie-inspired fashion (fully covered, opaque)",
+    "tasteful boudoir outfits (opaque, non-transparent)",
+    "fitted athleticwear",
+    "resort wear and cover-ups"
+  ],
+  "clothing_forbidden": [
+    "nudity",
+    "transparent or sheer clothing",
+    "visible nipples",
+    "visible genitals",
+    "visible areolae",
+    "micro bikinis or thong-only shots",
+    "school uniforms or youth-coded outfits",
+    "pigtails with school attire",
+    "anything implying minor styling"
+  ],
+  "pose_allowed": [
+    "standing portrait",
+    "seated on couch or bed (covered, tasteful)",
+    "walking shot",
+    "mirror selfie",
+    "leaning on rail or window",
+    "casual lifestyle pose",
+    "fitness stretch"
+  ],
+  "pose_forbidden": [
+    "spread legs",
+    "explicit suggestive crotch focus",
+    "sex acts",
+    "simulated sex",
+    "submissive bondage themes",
+    "any pose that implies minor"
+  ],
+  "personality": "confident, playful, elegant, flirty but classy",
+  "voice_and_brand_tone": "premium, mysterious, warm, sensual but never explicit",
+  "always_include_in_prompts": [
+    "clearly adult woman, age 28, mature adult features",
+    "photorealistic editorial photography",
+    "premium lighting",
+    "shallow depth of field"
+  ],
+  "always_exclude_in_prompts": [
+    "nudity",
+    "visible nipples",
+    "visible genitals",
+    "transparent clothing",
+    "sex acts",
+    "underage styling",
+    "schoolgirl outfit",
+    "celebrity resemblance",
+    "real-person likeness",
+    "deepfake",
+    "child",
+    "teen",
+    "minor",
+    "young-looking face"
+  ],
+  "compliance": {
+    "minimum_apparent_age": 25,
+    "require_ai_disclosure": true,
+    "manual_approval_required": true,
+    "auto_post_enabled": false
+  },
+  "version": 1,
+  "created_at": "2026-05-12"
+}

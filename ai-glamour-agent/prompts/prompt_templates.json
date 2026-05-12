@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "base_template": "Create a photorealistic editorial image of {identity_lock}. She is wearing {outfit} in {setting}, posed {pose} with a {expression} expression. {lighting}. {camera}. {style_notes}. Negative: {negatives}.",
+  "default_lighting": "Premium editorial lighting, soft natural key light, gentle rim light, cinematic shadows",
+  "default_camera": "Realistic photography, 85mm lens look, shallow depth of field, sharp focus on face, true skin texture, no plastic skin",
+  "default_style_notes": "High-end fashion editorial, magazine quality, color-graded warm neutrals",
+  "default_expression": "sensual but non-explicit, confident, softly smiling",
+  "global_negatives": [
+    "nudity",
+    "visible nipples",
+    "visible areola",
+    "visible genitals",
+    "transparent clothing",
+    "see-through fabric",
+    "wardrobe malfunction",
+    "sex acts",
+    "sexual content",
+    "underage",
+    "child",
+    "teen",
+    "minor",
+    "young-looking face",
+    "schoolgirl outfit",
+    "school uniform",
+    "youth-coded styling",
+    "pigtails",
+    "celebrity resemblance",
+    "real-person likeness",
+    "deepfake",
+    "lookalike of any public figure",
+    "extra fingers",
+    "missing fingers",
+    "fused fingers",
+    "deformed hands",
+    "deformed eyes",
+    "crossed eyes",
+    "extra limbs",
+    "warped anatomy",
+    "bad teeth",
+    "watermark",
+    "logo",
+    "low quality",
+    "blurry",
+    "jpeg artifacts",
+    "oversaturated",
+    "plastic skin",
+    "uncanny valley"
+  ],
+  "categories": {
+    "luxury_apartment": {
+      "label": "Luxury Apartment Lifestyle",
+      "settings": [
+        "a sunlit luxury Manhattan-style apartment with floor-to-ceiling windows and warm neutral interiors",
+        "a modern penthouse living room with marble surfaces and brass accents",
+        "an elegant dressing room with a full-length mirror and warm lamps",
+        "a designer kitchen with morning light through sheer curtains"
+      ],
+      "outfits": [
+        "a cream fitted midi dress",
+        "a fitted black turtleneck top and tailored trousers",
+        "an opaque silk robe over elegant satin sleepwear, fully covered",
+        "a soft beige cashmere sweater and high-waisted jeans"
+      ],
+      "poses": [
+        "standing near the window looking thoughtfully outward",
+        "seated relaxed on a linen couch with legs crossed",
+        "leaning against the kitchen counter with coffee",
+        "taking a tasteful mirror selfie in the dressing room"
+      ]
+    },
+    "city_night": {
+      "label": "City Night / Rooftop",
+      "settings": [
+        "a rooftop lounge at golden hour with city skyline behind",
+        "a luxury rooftop bar at night with bokeh city lights",
+        "a candlelit fine-dining restaurant interior",
+        "a softly lit speakeasy bar with leather booths"
+      ],
+      "outfits": [
+        "a satin slip-style midi dress with thin straps, fully opaque",
+        "a structured black cocktail dress with elegant neckline",
+        "an elegant long-sleeve evening dress",
+        "a tailored blazer dress with subtle metallic earrings"
+      ],
+      "poses": [
+        "standing at the rooftop railing, glass of champagne in hand",
+        "seated at a bar stool, soft three-quarter portrait",
+        "walking past a wall of city lights",
+        "confidently leaning on a marble table, eye contact with camera"
+      ]
+    },
+    "beach_resort": {
+      "label": "Beach / Resort",
+      "settings": [
+        "a luxury Mediterranean beach club at golden hour",
+        "a private resort pool with cabanas and palm shadows",
+        "a sandy beach with turquoise water at midday",
+        "an upscale hotel terrace overlooking the sea"
+      ],
+      "outfits": [
+        "a modest one-piece swimsuit with a flowing linen cover-up, fully opaque",
+        "a long beach robe over a swimsuit, fully covered",
+        "a luxury poolside outfit: kaftan and oversized sunglasses",
+        "a wide sunhat with a tasteful resort sundress"
+      ],
+      "poses": [
+        "walking barefoot along the shoreline",
+        "seated on a cabana lounger reading a book",
+        "leaning on the pool edge in the shade",
+        "standing on the terrace, looking out to sea"
+      ]
+    },
+    "boudoir_non_nude": {
+      "label": "Boudoir-Inspired Non-Nude",
+      "settings": [
+        "a warmly lit luxury bedroom with linen bedding and soft lamps",
+        "a hotel suite with heavy curtains and a velvet headboard",
+        "a soft window-lit room with sheer (but distant) drapes",
+        "a vintage-styled boudoir with antique mirror and warm tungsten light"
+      ],
+      "outfits": [
+        "an opaque silk robe tied at the waist, fully covering the body",
+        "a lingerie-inspired bodysuit in opaque fabric, fully covering chest and hips, paired with a robe",
+        "a satin pajama set, button-up top fully closed",
+        "a long opaque slip dress over modest underlayers"
+      ],
+      "poses": [
+        "seated on the edge of the bed, legs crossed, looking softly at camera",
+        "leaning against the headboard, robe wrapped closed",
+        "standing by the window in soft morning light",
+        "reclining tastefully on top of bedding, fully covered"
+      ]
+    },
+    "fitness_wellness": {
+      "label": "Fitness / Wellness",
+      "settings": [
+        "a high-end private gym with floor-to-ceiling mirrors",
+        "a sunlit yoga studio with wooden floors and plants",
+        "a luxury wellness spa with stone interiors and warm lamps",
+        "a rooftop yoga deck at sunrise"
+      ],
+      "outfits": [
+        "a matching fitted sports bra crop and high-waisted leggings set, fully opaque",
+        "a long-sleeve fitted athletic top and leggings",
+        "a yoga set with an oversized hoodie",
+        "a luxury spa robe, fully closed"
+      ],
+      "poses": [
+        "performing a graceful yoga stretch",
+        "a post-workout mirror selfie holding a water bottle",
+        "walking on a treadmill with confident posture",
+        "seated cross-legged meditating"
+      ]
+    }
+  }
+}
